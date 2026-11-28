@@ -1,0 +1,174 @@
+/* Generated: mirrors every Expenses-specific rule in style.css for the Courier section */
+#deleteCourierBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 20px;
+  font-family: var(--font-body);
+  font-size: calc(17.32px * var(--font-scale) / 100);
+  font-weight: 500;
+  color: var(--md-error);
+  background: transparent;
+  border: 1px solid var(--md-error);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-standard);
+}
+#deleteCourierBtn:hover {
+  background: var(--md-error-container);
+}
+#deleteCourierBtn.deleting {
+  background: var(--md-error);
+  color: var(--md-on-primary);
+  border-color: var(--md-error);
+  animation: deletePulse 3s linear;
+}
+#courierTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: calc(16.17px * var(--font-scale) / 100);
+  min-width: 900px;
+}
+#courierTable thead {
+  background: var(--md-surface-variant);
+}
+#courierTable th {
+  padding: 14px 18px;
+  font-family: var(--font-body);
+  font-size: calc(15.01px * var(--font-scale) / 100);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--md-on-surface-variant);
+  text-align: left;
+  border-bottom: 1px solid var(--md-outline-variant);
+  white-space: nowrap;
+}
+#courierTable th.num, #courierTable td.num {
+  text-align: right;
+}
+#courierTable tbody td {
+  padding: 16px 18px;
+  color: var(--md-on-surface);
+  border-bottom: 1px solid var(--md-outline-variant);
+  transition: background var(--duration-fast) var(--ease-standard);
+  white-space: nowrap;
+}
+body.density-compact #courierTable tbody td {
+  padding: 8px 12px;
+}
+body.density-compact #courierTable thead th {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+#courierTable tbody tr:last-child td {
+  border-bottom: none;
+}
+#courierTable tbody tr:hover td {
+  background: rgba(26,115,232,0.03);
+  cursor: pointer;
+}
+#courierTable tbody tr:active td {
+  background: rgba(26,115,232,0.06);
+}
+#courierTable th:first-child, #courierTable td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--md-surface);
+  z-index: 2;
+  box-shadow: 2px 0 4px rgba(0,0,0,0.04);
+}
+#courierTable thead th:first-child {
+  background: var(--md-surface-variant);
+  z-index: 3;
+}
+#courierTable tbody tr:hover td:first-child {
+  background: rgba(26,115,232,0.03);
+}
+#courierOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(32,33,36,0.32);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms var(--ease-standard), visibility 0s linear 200ms;
+}
+#courierOverlay.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms var(--ease-standard), visibility 0s linear 0s;
+}
+#courierPanel {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  bottom: 0;
+  width: 100%;
+  max-width: 520px;
+  background: var(--md-surface);
+  box-shadow: var(--shadow-4);
+  transition: right 180ms var(--ease-decelerate);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#courierPanel.open {
+  right: 0;
+}
+#closeCourierPanel {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #EA4335;
+  border: none;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: calc(25.41px * var(--font-scale) / 100);
+  font-weight: bold;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-standard);
+}
+#closeCourierPanel:hover {
+  background: #d93025;
+  color: #ffffff;
+}
+@media (max-width: 900px) {
+#courierPanel {
+    max-width: 100%;
+  }
+}
+#courierTable td.num, #courierTable th.num {
+  text-align: right;
+}
+.courier-card .card-header { border-bottom: none; }
+.courier-card .card-header-right { gap: 10px; }
+#courierPanel {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 900px) {
+.courier-card {
+    touch-action: pan-y;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+.courier-card.swiped-left .card-actions {
+    opacity: 1;
+  }
+}
+@media (max-width: 900px) {
+#closeCourierPanel {
+    min-height: 44px;
+  }
+}
+#courierPanel {
+  padding-bottom: env(safe-area-inset-bottom);
+}
