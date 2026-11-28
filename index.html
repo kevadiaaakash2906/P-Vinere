@@ -92,15 +92,6 @@
             <option value="Misc">Misc</option>
           </select>
           <input type="text" id="filterExpenseSeller" class="filter-pill" placeholder="Seller…" style="display:none;" autocomplete="off">
-          <select id="filterCourierName" class="filter-pill" style="width:auto;min-width:140px;display:none;">
-            <option value="">All Couriers</option>
-            <option value="DHL">DHL</option>
-            <option value="FedEx">FedEx</option>
-            <option value="UPS">UPS</option>
-            <option value="India Post">India Post</option>
-            <option value="Blue Dart">Blue Dart</option>
-            <option value="Other">Other</option>
-          </select>
           <button class="btn secondary small" id="clearFiltersBtn">Clear</button>
         </div>
       </div>
@@ -166,15 +157,15 @@
 
         <table id="courierTable" style="display:none;">
           <colgroup>
-            <col style="width:6%"><col style="width:11%"><col style="width:13%"><col style="width:19%"><col style="width:12%"><col style="width:25%"><col style="width:14%">
+            <col style="width:10%"><col style="width:22%"><col style="width:42%"><col style="width:26%">
           </colgroup>
           <thead><tr>
-            <th class="num">Sr.</th><th>Date</th><th>Courier</th><th>Tracking No.</th><th>Memo No.</th><th>Notes</th>
+            <th class="num">Sr.</th><th>Date</th><th>Tracking No.</th>
             <th class="num">Amount</th>
           </tr></thead>
           <tbody id="courierTbody">
-            <tr class="skeleton-row"><td colspan="7"><div class="skeleton-cell" style="width:100%"></div></td></tr>
-            <tr class="skeleton-row"><td colspan="7"><div class="skeleton-cell" style="width:100%"></div></td></tr>
+            <tr class="skeleton-row"><td colspan="4"><div class="skeleton-cell" style="width:100%"></div></td></tr>
+            <tr class="skeleton-row"><td colspan="4"><div class="skeleton-cell" style="width:100%"></div></td></tr>
           </tbody>
         </table>
       </div>
@@ -504,22 +495,9 @@
     <div class="section-card">
       <div class="section-card-title">Courier Details</div>
       <div class="fields-grid">
-        <div class="field"><label>Date *</label><input id="c_date" type="date"><div class="field-error" id="err_c_date"></div></div>
-        <div class="field"><label>Courier *</label>
-          <select id="c_courier">
-            <option value="DHL">DHL</option>
-            <option value="FedEx">FedEx</option>
-            <option value="UPS">UPS</option>
-            <option value="India Post">India Post</option>
-            <option value="Blue Dart">Blue Dart</option>
-            <option value="Other">Other</option>
-          </select>
-          <div class="field-error" id="err_c_courier"></div>
-        </div>
+        <div class="field full-width"><label>Date *</label><input id="c_date" type="date"><div class="field-error" id="err_c_date"></div></div>
         <div class="field full-width"><label>Tracking No.</label><input id="c_tracking" placeholder="e.g. 1Z999AA10123456784" autocomplete="off"></div>
-        <div class="field"><label>Memo No. (optional)</label><input id="c_memoNo" placeholder="Linked memo" autocomplete="off"></div>
-        <div class="field"><label>Amount (₹) *</label><input id="c_amount" type="number" step="0.01" placeholder="0.00"><div class="field-error" id="err_c_amount"></div></div>
-        <div class="field full-width"><label>Notes</label><input id="c_notes" placeholder="Any notes…"></div>
+        <div class="field full-width"><label>Amount (₹) *</label><input id="c_amount" type="number" step="0.01" placeholder="0.00"><div class="field-error" id="err_c_amount"></div></div>
       </div>
     </div>
     <div id="courierSaveMsg"></div>
@@ -735,7 +713,7 @@
 <script src="js/diamond-shape.js?v=1"></script>
 <script src="js/api.js?v=5"></script>
 <script src="js/firebase.js?v=5"></script>
-<script src="js/app.js?v=12"></script>
+<script src="js/app.js?v=13"></script>
 <script src="js/dashboard.js?v=8"></script>
 <script src="js/filters.js?v=4"></script>
 <script src="js/panel.js?v=8"></script>
