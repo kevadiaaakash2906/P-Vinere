@@ -8,8 +8,7 @@
 var COURIER_CURRENCY = '\u20b9';   // INR
 
 var COURIER_KEYS = {
-  sr: 'Sr. No.', date: 'Date', courier: 'Courier', tracking: 'Tracking No.',
-  memoNo: 'Memo No.', amount: 'Amount', notes: 'Notes'
+  sr: 'Sr. No.', date: 'Date', tracking: 'Tracking No.', amount: 'Amount'
 };
 
 var COURIER = [];
@@ -36,8 +35,6 @@ function getFilteredCourier() {
       return Object.values(r).some(function(v) { return String(v).toLowerCase().includes(q); });
     });
   }
-  var company = $('filterCourierName').value;
-  if (company) rows = rows.filter(function(r) { return (r[COURIER_KEYS.courier] || '') === company; });
   return rows;
 }
 
@@ -52,13 +49,6 @@ function renderCourierKPIs() {
     return String(r[K.date] || '').slice(0, 7) === ym ? s + (parseFloat(r[K.amount]) || 0) : s;
   }, 0);
 
-  var byCourier = {};
-  COURIER.forEach(function(r) {
-    var c = r[K.courier] || 'Other';
-    byCourier[c] = (byCourier[c] || 0) + (parseFloat(r[K.amount]) || 0);
-  });
-  var top = Object.keys(byCourier).sort(function(a, b) { return byCourier[b] - byCourier[a]; })[0] || '\u2014';
-
   $('courierKpiGrid').innerHTML =
     '<div class="kpi-card"><div class="kpi-label">Total Courier Charges</div>' +
     '<div class="kpi-value">' + COURIER_CURRENCY + fmtMoney(total) + '</div>' +
@@ -69,9 +59,9 @@ function renderCourierKPIs() {
     '<div class="kpi-card"><div class="kpi-label">Shipments</div>' +
     '<div class="kpi-value">' + COURIER.length + '</div>' +
     '<div class="kpi-sub">courier entries</div></div>' +
-    '<div class="kpi-card"><div class="kpi-label">Top Courier</div>' +
-    '<div class="kpi-value">' + escapeHtml(top) + '</div>' +
-    '<div class="kpi-sub">highest spend</div></div>';
+    '<div class="kpi-card"><div class="kpi-label">Avg per Shipment</div>' +
+    '<div class="kpi-value">' + COURIER_CURRENCY + fmtMoney(COURIER.length ? total / COURIER.length : 0) + '</div>' +
+    '<div class="kpi-sub">mean charge</div></div>';
 }
 
 /* ============ TABLE + CARDS ============ */
@@ -85,7 +75,7 @@ function renderCourierTable() {
 
   if (!pageRows.length) {
     var msg = q ? 'No courier charges match "' + escapeHtml(q) + '"' : 'No courier charges found';
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-dim)">' + msg + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:40px;color:var(--text-dim)">' + msg + '</td></tr>';
     renderCourierCards([]);
     return;
   }
@@ -95,10 +85,7 @@ function renderCourierTable() {
     return '<tr data-id="' + r._id + '" style="cursor:pointer">' +
       '<td class="num">' + r[K.sr] + '</td>' +
       '<td>' + fmtDate(r[K.date]) + '</td>' +
-      '<td><span class="type-badge" style="background:var(--md-surface-variant);color:var(--md-on-surface);">' + escapeHtml(r[K.courier] || 'Other') + '</span></td>' +
       '<td>' + highlightText(r[K.tracking] || '', q) + '</td>' +
-      '<td>' + highlightText(r[K.memoNo] || '', q) + '</td>' +
-      '<td>' + highlightText(r[K.notes] || '', q) + '</td>' +
       '<td class="num">' + COURIER_CURRENCY + fmtMoney(amount) + '</td>' +
       '</tr>';
   }).join('');
@@ -125,13 +112,11 @@ function renderCourierCards(rows) {
 
   container.innerHTML = rows.map(function(r) {
     var amount = parseFloat(r[K.amount]) || 0;
-    var meta = [r[K.tracking], r[K.memoNo] ? 'Memo ' + r[K.memoNo] : '', fmtDate(r[K.date])]
-      .filter(Boolean).map(escapeHtml).join(' \u00b7 ');
     return '<div class="order-card courier-card" data-id="' + r._id + '">' +
       '<div class="card-header">' +
       '<div class="card-header-left">' +
-      '<span class="card-title">' + escapeHtml(r[K.courier] || 'Other') + '</span>' +
-      '<span class="card-meta">' + meta + '</span>' +
+      '<span class="card-title">' + escapeHtml(r[K.tracking] || 'Courier charge') + '</span>' +
+      '<span class="card-meta">' + fmtDate(r[K.date]) + '</span>' +
       '</div>' +
       '<div class="card-header-right">' +
       '<span class="card-sr-badge">#' + r[K.sr] + '</span>' +
@@ -181,11 +166,8 @@ window.openCourierPanel = function(id) {
     if (!row) return;
     $('courierPanelTitle').textContent = 'Edit Courier Charge #' + row[COURIER_KEYS.sr];
     $('c_date').value = row[COURIER_KEYS.date] || '';
-    $('c_courier').value = row[COURIER_KEYS.courier] || 'DHL';
     $('c_tracking').value = row[COURIER_KEYS.tracking] || '';
-    $('c_memoNo').value = row[COURIER_KEYS.memoNo] || '';
     $('c_amount').value = row[COURIER_KEYS.amount] || '';
-    $('c_notes').value = row[COURIER_KEYS.notes] || '';
     $('deleteCourierBtn').style.display = (ROLE === 'staff') ? 'inline-flex' : 'none';
   } else {
     $('courierPanelTitle').textContent = 'New Courier Charge';
@@ -199,8 +181,7 @@ window.openCourierPanel = function(id) {
 };
 
 function resetCourierPanel() {
-  ['c_date','c_tracking','c_memoNo','c_amount','c_notes'].forEach(function(id) { $(id).value = ''; });
-  $('c_courier').value = 'DHL';
+  ['c_date','c_tracking','c_amount'].forEach(function(id) { $(id).value = ''; });
   $('courierSaveMsg').textContent = '';
   document.querySelectorAll('[id^="err_c_"]').forEach(function(el) { el.textContent = ''; });
 }
@@ -223,7 +204,6 @@ $('saveCourierBtn').addEventListener('click', async function() {
   document.querySelectorAll('[id^="err_c_"]').forEach(function(el) { el.textContent = ''; });
 
   var valid = true;
-  if (!$('c_courier').value) { $('err_c_courier').textContent = 'Required'; valid = false; }
   if (!$('c_amount').value.trim() || isNaN(parseFloat($('c_amount').value)) || parseFloat($('c_amount').value) < 0) {
     $('err_c_amount').textContent = 'Enter valid amount'; valid = false;
   }
@@ -240,11 +220,8 @@ $('saveCourierBtn').addEventListener('click', async function() {
   var K = COURIER_KEYS;
   var data = {};
   data[K.date] = $('c_date').value;
-  data[K.courier] = $('c_courier').value;
   data[K.tracking] = $('c_tracking').value.trim();
-  data[K.memoNo] = $('c_memoNo').value.trim();
   data[K.amount] = parseFloat($('c_amount').value).toString();
-  data[K.notes] = $('c_notes').value.trim();
 
   try {
     if (editingCourierId) {
@@ -357,9 +334,7 @@ $('deleteCourierBtn').addEventListener('mouseup', cancelDeleteCourierTimer);
 $('deleteCourierBtn').addEventListener('mouseleave', cancelDeleteCourierTimer);
 $('deleteCourierBtn').addEventListener('touchend', cancelDeleteCourierTimer);
 
-/* ============ FILTER WIRING + EXPOSE ============ */
-$('filterCourierName').addEventListener('change', function() { window.currentPage = 1; renderAll(); });
-
+/* ============ EXPOSE ============ */
 window.COURIER = COURIER;
 window.COURIER_KEYS = COURIER_KEYS;
 window.doFetchCourier = doFetchCourier;
