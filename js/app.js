@@ -267,6 +267,7 @@ async function initApp() {
   await doFetchOrders();
   await doFetchTrading();
   await doFetchExpenses();
+  if (window.doFetchCourier) await doFetchCourier();
   await doFetchBuyers();
   await loadGoldRate();
   applyFiltersBarState();
@@ -386,18 +387,19 @@ function renderAll() {
   $('ordersViewBtn').classList.toggle('active', currentView === 'orders');
   $('tradingViewBtn').classList.toggle('active', currentView === 'trading');
   $('expensesViewBtn').classList.toggle('active', currentView === 'expenses');
+  $('courierViewBtn').classList.toggle('active', currentView === 'courier');
 
   // Hide everything first, then show only current view
-  ['ordersTable','tradingTable','expensesTable'].forEach(function(id) {
+  ['ordersTable','tradingTable','expensesTable','courierTable'].forEach(function(id) {
     var el = $(id); if (el) el.style.display = 'none';
   });
-  ['kpiGrid','tradeKpiGrid','expenseKpiGrid'].forEach(function(id) {
+  ['kpiGrid','tradeKpiGrid','expenseKpiGrid','courierKpiGrid'].forEach(function(id) {
     var el = $(id); if (el) el.style.display = 'none';
   });
-  ['paginationBar','tradePaginationBar','expensePaginationBar'].forEach(function(id) {
+  ['paginationBar','tradePaginationBar','expensePaginationBar','courierPaginationBar'].forEach(function(id) {
     var el = $(id); if (el) el.style.display = 'none';
   });
-  ['cardList','tradeCardList','expenseCardList'].forEach(function(id) {
+  ['cardList','tradeCardList','expenseCardList','courierCardList'].forEach(function(id) {
     var el = $(id); if (el) el.classList.remove('active');
   });
 
@@ -426,6 +428,14 @@ function renderAll() {
     renderExpenseKPIs();
     renderExpenseTable();
     renderExpensePagination();
+  } else if (currentView === 'courier') {
+    $('courierTable').style.display = 'table';
+    $('courierKpiGrid').style.display = 'grid';
+    $('courierPaginationBar').style.display = 'flex';
+    $('courierCardList').classList.add('active');
+    renderCourierKPIs();
+    renderCourierTable();
+    renderCourierPagination();
   }
 
   // Filter bar visibility
@@ -433,11 +443,13 @@ function renderAll() {
   if (rateNote) rateNote.style.display = (currentView === 'orders') ? '' : 'none';
 
   ['filterSoldTo','filterMemoNo','filterPaymentStatus'].forEach(function(id) {
-    var el = $(id); if (el) el.style.display = (currentView === 'expenses') ? 'none' : '';
+    var el = $(id); if (el) el.style.display = (currentView === 'expenses' || currentView === 'courier') ? 'none' : '';
   });
   ['filterExpenseCategory','filterExpenseSeller'].forEach(function(id) {
     var el = $(id); if (el) el.style.display = (currentView === 'expenses') ? '' : 'none';
   });
+  var courierFilter = $('filterCourierName');
+  if (courierFilter) courierFilter.style.display = (currentView === 'courier') ? '' : 'none';
 
   var rateNoteCollapsed = $('rateNoteCollapsed');
   if (rateNoteCollapsed) {
@@ -470,6 +482,7 @@ function equalizeColumnWidths() {
 $('ordersViewBtn').addEventListener('click', function() { switchView('orders'); });
 $('tradingViewBtn').addEventListener('click', function() { switchView('trading'); });
 $('expensesViewBtn').addEventListener('click', function() { switchView('expenses'); });
+$('courierViewBtn').addEventListener('click', function() { switchView('courier'); });
 
 function switchView(view) {
   if (view === currentView) return;
@@ -480,29 +493,31 @@ function switchView(view) {
   if (typeof closePanel === 'function') closePanel();
   if (typeof closeTradePanel === 'function') closeTradePanel();
   if (typeof closeExpensePanel === 'function') closeExpensePanel();
+  if (typeof closeCourierPanel === 'function') closeCourierPanel();
 
   $('ordersViewBtn').classList.toggle('active', view === 'orders');
   $('tradingViewBtn').classList.toggle('active', view === 'trading');
   $('expensesViewBtn').classList.toggle('active', view === 'expenses');
+  $('courierViewBtn').classList.toggle('active', view === 'courier');
 
   // Hide all tables
-  ['ordersTable','tradingTable','expensesTable'].forEach(function(id) {
+  ['ordersTable','tradingTable','expensesTable','courierTable'].forEach(function(id) {
     var el = $(id); if (el) el.style.display = 'none';
   });
   // Hide all KPI grids
-  ['kpiGrid','tradeKpiGrid','expenseKpiGrid'].forEach(function(id) {
+  ['kpiGrid','tradeKpiGrid','expenseKpiGrid','courierKpiGrid'].forEach(function(id) {
     var el = $(id); if (el) el.style.display = 'none';
   });
   // Hide all pagination bars
-  ['paginationBar','tradePaginationBar','expensePaginationBar'].forEach(function(id) {
+  ['paginationBar','tradePaginationBar','expensePaginationBar','courierPaginationBar'].forEach(function(id) {
     var el = $(id); if (el) el.style.display = 'none';
   });
   // Hide all card lists
-  ['cardList','tradeCardList','expenseCardList'].forEach(function(id) {
+  ['cardList','tradeCardList','expenseCardList','courierCardList'].forEach(function(id) {
     var el = $(id); if (el) el.classList.remove('active');
   });
   // Hide all action buttons
-  ['newOrderBtn','newTradeBtn','newExpenseBtn'].forEach(function(id) {
+  ['newOrderBtn','newTradeBtn','newExpenseBtn','newCourierBtn'].forEach(function(id) {
     var el = $(id); if (el) el.style.display = 'none';
   });
 
@@ -525,6 +540,12 @@ function switchView(view) {
     $('expensePaginationBar').style.display = 'flex';
     $('expenseCardList').classList.add('active');
     $('newExpenseBtn').style.display = (ROLE !== 'customer') ? 'inline-flex' : 'none';
+  } else if (view === 'courier') {
+    $('courierTable').style.display = 'table';
+    $('courierKpiGrid').style.display = 'grid';
+    $('courierPaginationBar').style.display = 'flex';
+    $('courierCardList').classList.add('active');
+    $('newCourierBtn').style.display = (ROLE !== 'customer') ? 'inline-flex' : 'none';
   }
 
   // Filter bar visibility
@@ -532,11 +553,13 @@ function switchView(view) {
   if (rateNote) rateNote.style.display = (view === 'orders') ? '' : 'none';
 
   ['filterSoldTo','filterMemoNo','filterPaymentStatus'].forEach(function(id) {
-    var el = $(id); if (el) el.style.display = (view === 'expenses') ? 'none' : '';
+    var el = $(id); if (el) el.style.display = (view === 'expenses' || view === 'courier') ? 'none' : '';
   });
   ['filterExpenseCategory','filterExpenseSeller'].forEach(function(id) {
     var el = $(id); if (el) el.style.display = (view === 'expenses') ? '' : 'none';
   });
+  var courierFilter = $('filterCourierName');
+  if (courierFilter) courierFilter.style.display = (view === 'courier') ? '' : 'none';
 
   $('headerStats').style.display = 'none';
 
@@ -548,6 +571,7 @@ function switchView(view) {
       if (currentView === 'orders' && window.openOrderPanel) window.openOrderPanel();
       else if (currentView === 'trading' && window.openTradePanel) window.openTradePanel();
       else if (currentView === 'expenses' && window.openExpensePanel) window.openExpensePanel();
+      else if (currentView === 'courier' && window.openCourierPanel) window.openCourierPanel();
     };
   }
 
@@ -570,6 +594,7 @@ function updateSearchUI() {
   var count;
   if (currentView === 'orders') count = getFilteredOrders().length;
   else if (currentView === 'trading') count = getFilteredTrading().length;
+  else if (currentView === 'courier') count = getFilteredCourier().length;
   else count = getFilteredExpenses().length;
 
   if (countEl) {
@@ -597,6 +622,7 @@ $('refreshBtn').addEventListener('click', async function() {
   await doFetchOrders();
   await doFetchTrading();
   await doFetchExpenses();
+  if (window.doFetchCourier) await doFetchCourier();
   renderAll();
   showToast('Data refreshed', 'success', 2000);
 });
@@ -612,6 +638,10 @@ $('newTradeBtn').addEventListener('click', function() {
 
 $('newExpenseBtn').addEventListener('click', function() {
   if (window.openExpensePanel) window.openExpensePanel();
+});
+
+$('newCourierBtn').addEventListener('click', function() {
+  if (window.openCourierPanel) window.openCourierPanel();
 });
 
 /* ============ FILTERS ============ */
@@ -681,6 +711,7 @@ $('clearFiltersBtn').addEventListener('click', function() {
   $('filterPaymentStatus').value = '';
   $('filterExpenseCategory').value = '';
   $('filterExpenseSeller').value = '';
+  $('filterCourierName').value = '';
   sortCol = null;
   sortDesc = false;
   currentPage = 1;
@@ -765,6 +796,16 @@ function initSwipeGestures() {
         showToast('Page ' + currentPage, 'info', 800);
       } else if (diff < 0 && currentPage > 1) {
         changeTradePage(currentPage - 1);
+        showToast('Page ' + currentPage, 'info', 800);
+      }
+    } else if (currentView === 'courier') {
+      filtered = getFilteredCourier();
+      totalPages = Math.ceil(filtered.length / PAGE_SIZE) || 1;
+      if (diff > 0 && currentPage < totalPages) {
+        changeCourierPage(currentPage + 1);
+        showToast('Page ' + currentPage, 'info', 800);
+      } else if (diff < 0 && currentPage > 1) {
+        changeCourierPage(currentPage - 1);
         showToast('Page ' + currentPage, 'info', 800);
       }
     } else if (currentView === 'expenses') {
@@ -908,10 +949,14 @@ function renderUnifiedView() {
   $('ordersViewBtn').classList.remove('active');
   $('tradingViewBtn').classList.remove('active');
   $('expensesViewBtn').classList.remove('active');
+  $('courierViewBtn').classList.remove('active');
   $('headerStats').style.display = 'none';
   $('kpiGrid').style.display = 'none';
   $('tradeKpiGrid').style.display = 'none';
   $('expenseKpiGrid').style.display = 'none';
+  $('courierKpiGrid').style.display = 'none';
+  $('courierTable').style.display = 'none';
+  $('courierCardList').classList.remove('active');
 
   var banner = $('unifiedBanner');
   if (!banner) {
@@ -973,6 +1018,7 @@ function renderUnifiedPagination() {
     '<button ' + (currentPage >= totalPages ? 'disabled' : '') + ' onclick="window.changeUnifiedPage(' + totalPages + ')">Last</button>';
   $('tradePaginationBar').style.display = 'none';
   $('expensePaginationBar').style.display = 'none';
+  $('courierPaginationBar').style.display = 'none';
 }
 
 window.changeUnifiedPage = function(p) {
@@ -1024,7 +1070,7 @@ function initPullToRefresh() {
       refreshing = true;
       indicator.querySelector('.ptr-spinner').style.animationDuration = '0.5s';
       showToast('Refreshing...', 'info', 1000);
-      Promise.all([doFetchOrders(), doFetchTrading(), doFetchExpenses()]).then(function() {
+      Promise.all([doFetchOrders(), doFetchTrading(), doFetchExpenses(), window.doFetchCourier ? doFetchCourier() : null]).then(function() {
         renderAll();
         refreshing = false;
         indicator.querySelector('.ptr-spinner').style.animationDuration = '0.8s';

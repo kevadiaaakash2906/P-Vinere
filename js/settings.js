@@ -120,6 +120,7 @@ $('exportDataBtn').addEventListener('click', function() {
   if (ORDERS.length) downloadCsv('orders.csv', toCsv(ORDERS, Object.values(DK)));
   if (TRADING.length) downloadCsv('trading.csv', toCsv(TRADING, Object.values(SHEET_KEYS)));
   if (EXPENSES.length) downloadCsv('expenses.csv', toCsv(EXPENSES, Object.values(EXPENSE_KEYS)));
+  if (window.COURIER && COURIER.length) downloadCsv('courier.csv', toCsv(COURIER, Object.values(COURIER_KEYS)));
   showToast('Export started — check your downloads', 'success');
 });
 

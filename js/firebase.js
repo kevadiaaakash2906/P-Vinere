@@ -150,6 +150,43 @@ async function deleteExpense(id, srNo) {
   syncToSheet({ 'Sr. No.': srNo, _action: 'delete', _collection: 'expenses' });
 }
 
+/* ============ COURIER ============ */
+async function fetchCourier() {
+  await ensureAuth();
+  var snap = await db.collection('courier').get();
+  var rows = snap.docs.map(function(d) { return { _id: d.id, ...d.data() }; });
+  rows.sort(function(a, b) { return (parseInt(a['Sr. No.']) || 0) - (parseInt(b['Sr. No.']) || 0); });
+  return { rows: rows };
+}
+
+async function addCourier(data, customId) {
+  await ensureAuth();
+  var sr = data['Sr. No.'] || '0';
+  var id = customId || ('courier_' + sr);
+  await db.collection('courier').doc(id).set({
+    ...data,
+    createdAt: window.firebase.firestore.FieldValue.serverTimestamp(),
+    updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
+  });
+  syncToSheet({ ...data, _collection: 'courier', _id: id });
+  return id;
+}
+
+async function updateCourier(id, data) {
+  await ensureAuth();
+  await db.collection('courier').doc(id).set({
+    ...data,
+    updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true });
+  syncToSheet({ ...data, _collection: 'courier' });
+}
+
+async function deleteCourier(id, srNo) {
+  await ensureAuth();
+  await db.collection('courier').doc(id).delete();
+  syncToSheet({ 'Sr. No.': srNo, _action: 'delete', _collection: 'courier' });
+}
+
 /* ============ SHEET SYNC ============ */
 function syncToSheet(payload) {
   var url = SHEET_WEBHOOK_URL + '?secret=vinere-sync-2026';
@@ -234,6 +271,10 @@ window.deleteTrading = deleteTrading;
 window.addExpense = addExpense;
 window.updateExpense = updateExpense;
 window.deleteExpense = deleteExpense;
+window.fetchCourier = fetchCourier;
+window.addCourier = addCourier;
+window.updateCourier = updateCourier;
+window.deleteCourier = deleteCourier;
 window.fetchSettings = fetchSettings;
 window.saveSettings = saveSettings;
 window.fetchBuyers = fetchBuyers;
