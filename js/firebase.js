@@ -24,7 +24,7 @@ try {
 }
 
 var db = window.firebase.firestore();
-var SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxUvd0xWP8cAIkDWITz2uVOW2ldWBj_Po_hyOItkKWYo1Gg0wJR4LSQBwY4P3AZKOD0VQ/exec';
+var SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyH6Mf611gWAfNlxR_PFxDQ52qODn8Epw9gEeBPMDaBYmDf86TXgRK1SbZXXlOIf2jwgw/exec';
 
 var authReadyPromise = new Promise(function(resolve) {
   var unsub = window.firebase.auth().onAuthStateChanged(function(user) {
