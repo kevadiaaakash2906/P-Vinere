@@ -448,8 +448,6 @@ function renderAll() {
   ['filterExpenseCategory','filterExpenseSeller'].forEach(function(id) {
     var el = $(id); if (el) el.style.display = (currentView === 'expenses') ? '' : 'none';
   });
-  var courierFilter = $('filterCourierName');
-  if (courierFilter) courierFilter.style.display = (currentView === 'courier') ? '' : 'none';
 
   var rateNoteCollapsed = $('rateNoteCollapsed');
   if (rateNoteCollapsed) {
@@ -558,8 +556,6 @@ function switchView(view) {
   ['filterExpenseCategory','filterExpenseSeller'].forEach(function(id) {
     var el = $(id); if (el) el.style.display = (view === 'expenses') ? '' : 'none';
   });
-  var courierFilter = $('filterCourierName');
-  if (courierFilter) courierFilter.style.display = (view === 'courier') ? '' : 'none';
 
   $('headerStats').style.display = 'none';
 
@@ -711,7 +707,6 @@ $('clearFiltersBtn').addEventListener('click', function() {
   $('filterPaymentStatus').value = '';
   $('filterExpenseCategory').value = '';
   $('filterExpenseSeller').value = '';
-  $('filterCourierName').value = '';
   sortCol = null;
   sortDesc = false;
   currentPage = 1;
