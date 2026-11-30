@@ -1,6 +1,7 @@
 import './globals.css';
+import { APP_TITLE } from '@/lib/company';
 
-export const metadata = { title: 'VINÉRE Ledger' };
+export const metadata = { title: APP_TITLE, applicationName: APP_TITLE, appleWebApp: { title: APP_TITLE } };
 // colorScheme 'light' tells phones not to auto-darken the page when the phone is in dark mode.
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#FFFFFF', colorScheme: 'light' };
 
