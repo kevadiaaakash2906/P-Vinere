@@ -199,8 +199,8 @@ export default function Home() {
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex justify-center px-4">
           <div
-            className={`animate-fade-up rounded-lg px-4 py-2 text-sm text-white shadow-lg ${
-              toast.type === 'error' ? 'bg-danger' : 'bg-ink'
+            className={`animate-fade-up rounded-lg px-4 py-2 text-sm shadow-lg ${
+              toast.type === 'error' ? 'bg-danger text-white' : 'border border-line bg-surface text-[#202124]'
             }`}
           >
             {toast.message}
