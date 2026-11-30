@@ -43,11 +43,11 @@ export default function LoginScreen() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink px-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-[#2A2622] p-8 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-1 px-4">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border border-line bg-surface p-8 shadow-xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/vinere-logo-white.png" alt="VINÉRE Jewellery" className="mx-auto h-20 w-auto brightness-0 invert" />
-        <div className="text-center text-lg font-semibold tracking-wide text-white">{APP_TITLE}</div>
+        <img src="/images/vinere-logo-white.png" alt="VINÉRE Jewellery" className="mx-auto h-20 w-auto" />
+        <div className="text-center text-lg font-semibold tracking-wide text-[#202124]">{APP_TITLE}</div>
         <div className="flex flex-wrap justify-center gap-2">
           {ACCOUNTS.map((a) => (
             <button
@@ -55,7 +55,7 @@ export default function LoginScreen() {
               key={a.id}
               onClick={() => setAccountId(a.id)}
               className={`rounded-full px-4 py-1.5 text-sm transition ${
-                a.id === accountId ? 'bg-primary text-white' : 'bg-white/10 text-white/80 hover:bg-white/20'
+                a.id === accountId ? 'bg-primary text-white' : 'bg-surface-2 text-muted hover:bg-surface-3'
               }`}
             >
               {a.label}
@@ -69,10 +69,10 @@ export default function LoginScreen() {
           placeholder="Password"
           autoFocus
           autoComplete="current-password"
-          className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-2.5 text-white placeholder-white/50 outline-none focus:border-primary"
+          className="input !py-2.5 !text-base"
         />
         <button className="btn w-full py-2.5" disabled={busy}>{busy ? 'Checking…' : 'Unlock'}</button>
-        <div className="min-h-5 text-center text-sm text-red-300">{error}</div>
+        <div className="min-h-5 text-center text-sm text-danger">{error}</div>
       </form>
     </div>
   );
