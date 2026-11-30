@@ -46,7 +46,7 @@ export default function LoginScreen() {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink px-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-[#2A2622] p-8 shadow-2xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/vinere-logo-white.png" alt="VINÉRE Jewellery" className="mx-auto h-16 w-auto" />
+        <img src="/images/vinere-logo-white.png" alt="VINÉRE Jewellery" className="mx-auto h-20 w-auto brightness-0 invert" />
         <div className="text-center text-lg font-semibold tracking-wide text-white">{APP_TITLE}</div>
         <div className="flex flex-wrap justify-center gap-2">
           {ACCOUNTS.map((a) => (
