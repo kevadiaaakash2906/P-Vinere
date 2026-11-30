@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { ACCOUNTS } from '@/lib/company';
+import { ACCOUNTS, APP_TITLE } from '@/lib/company';
 
 const ERRORS = {
   'auth/wrong-password': 'Incorrect password',
@@ -47,6 +47,7 @@ export default function LoginScreen() {
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-[#2A2622] p-8 shadow-2xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/vinere-logo-white.png" alt="VINÉRE Jewellery" className="mx-auto h-16 w-auto" />
+        <div className="text-center text-lg font-semibold tracking-wide text-white">{APP_TITLE}</div>
         <div className="flex flex-wrap justify-center gap-2">
           {ACCOUNTS.map((a) => (
             <button

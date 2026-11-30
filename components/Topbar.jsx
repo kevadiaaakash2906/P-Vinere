@@ -1,4 +1,5 @@
 'use client';
+import { APP_NAME } from '@/lib/company';
 
 const VIEWS = [
   { id: 'orders', label: 'Orders' },
@@ -18,7 +19,7 @@ export default function Topbar({
         {/* Row 1: name on the left, actions on the right */}
         <div className="flex items-center justify-between gap-2 px-4 pt-3">
           <div className="text-lg font-bold tracking-wide">
-            VINÉRE<span className="mx-1 text-primary">·</span>Ledger
+            {APP_NAME.brand} <span className="font-medium text-primary">{APP_NAME.suffix}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="mr-1 hidden text-xs text-muted md:inline">Gold ₹{goldRate.toLocaleString('en-IN')}/g</span>
